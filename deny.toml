@@ -1,0 +1,60 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+#
+# Dependency policy of llamacage. The crate is MIT OR Apache-2.0 and
+# keeps a fully permissive dependency tree: zero GPL, LGPL, AGPL, MPL, EUPL,
+# or SSPL. TLS uses rustls with the `ring` provider (no OpenSSL, no aws-lc).
+# `llama-cpp-sys-2` vendors llama.cpp and ggml (MIT).
+#
+#   cargo deny check   (advisories, bans, licenses, sources)
+
+[graph]
+all-features = true
+
+[advisories]
+version = 2
+# Every RustSec advisory (vulnerability, unsound, unmaintained notice) fails
+# the check unless it is listed here with a written reason.
+yanked = "deny"
+ignore = []
+
+[licenses]
+version = 2
+# Permissive licenses compatible with MIT OR Apache-2.0 distribution.
+allow = [
+    "MIT",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Zlib",
+    "Unicode-3.0",
+    "CC0-1.0",
+    "CDLA-Permissive-2.0",
+]
+confidence-threshold = 0.93
+unused-allowed-license = "allow"
+
+[licenses.private]
+ignore = true
+
+[bans]
+# Duplicate major versions are reported; wildcard requirements are refused.
+multiple-versions = "warn"
+wildcards = "deny"
+allow-wildcard-paths = true
+deny = [
+    # TLS stays on rustls + ring.
+    { name = "openssl" },
+    { name = "openssl-sys" },
+    { name = "native-tls" },
+    { name = "aws-lc-sys" },
+    { name = "aws-lc-rs" },
+]
+
+[sources]
+# Only crates.io; no git dependencies or alternative registries.
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []

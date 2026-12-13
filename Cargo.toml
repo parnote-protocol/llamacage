@@ -1,0 +1,100 @@
+# SPDX-License-Identifier: MIT OR Apache-2.0
+[package]
+name = "llamacage"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+license = "MIT OR Apache-2.0"
+description = "Embedded llama.cpp + llguidance Rust inference engine with sandboxed worker isolation"
+repository = "https://github.com/parnote-protocol/llamacage"
+publish = false
+build = "build.rs"
+autobins = false
+
+[features]
+# Portable CPU build. `GGML_NATIVE` stays OFF and no `-C target-cpu=native`
+# is ever passed by this crate. On x86-64 the static CPU backend needs an
+# x86-64-v3 class CPU (AVX2, FMA, F16C, BMI2); `hw::check_cpu_baseline`
+# refuses older CPUs with a typed error before any ggml code runs.
+default = ["cpu"]
+cpu = []
+# Opt-in runtime CPU dispatch: ggml builds every `libggml-cpu-*` variant
+# (`GGML_CPU_ALL_VARIANTS`, `GGML_BACKEND_DL`, shared libraries) and loads
+# the best one for the running CPU (for example AVX-VNNI or AVX-512), down
+# to baseline x86-64. Hosts must ship the shared libraries and the backends
+# directory (see README, CPU dispatch).
+cpu-dispatch = ["llama-cpp-sys-2/dynamic-backends"]
+# GPU backends are opt-in only; the default build is CPU-only and needs no
+# GPU SDK. `vulkan` (Linux, Windows) needs the Vulkan headers, loader, and
+# `glslc`; `metal` (macOS) needs Xcode. GPU use is gated by the crash-safe
+# canary in `gpu::resolve_compute`.
+vulkan = ["llama-cpp-sys-2/vulkan"]
+metal = ["llama-cpp-sys-2/metal"]
+# Builds the `llamacage_worker_test` mock worker binary. Test builds enable
+# it through the self dev-dependency below, so `cargo test` runs the worker
+# suites while `cargo build --release` never builds a mock worker.
+test-worker = []
+
+[dependencies]
+# Pinned. `default-features = false` keeps the `openmp` and `common` features
+# OFF. The crate never enables a native CPU mode (see README, Portable build).
+llama-cpp-sys-2 = { version = "=0.1.161", default-features = false }
+llguidance = { version = "=1.9.1", default-features = false, features = ["lark"] }
+toktrie = "=1.9.1"
+minijinja = { version = "3.1", default-features = false, features = ["builtins", "macros", "loop_controls", "json", "std_collections", "serde"] }
+minijinja-contrib = { version = "3.1", default-features = false, features = ["pycompat"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+thiserror = "2"
+ureq = { version = "3", default-features = false, features = ["rustls-no-provider", "rustls-webpki-roots"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12", "logging"] }
+sysinfo = { version = "0.40", default-features = false, features = ["system"] }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+landlock = "0.4"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_Security_Authorization",
+    "Win32_Security_Isolation",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Console",
+    "Win32_System_JobObjects",
+    "Win32_System_SystemServices",
+    "Win32_System_Threading",
+] }
+
+[build-dependencies]
+sha2 = "0.10"
+
+[dev-dependencies]
+serde_json = "1"
+# Enables `test-worker` for test builds only (dev-dependency features are
+# not unified into normal builds with resolver 2 and later).
+llamacage = { path = ".", default-features = false, features = ["test-worker"] }
+
+[[bin]]
+name = "llamacage_worker_test"
+path = "src/bin/llamacage_worker_test.rs"
+test = false
+doc = false
+required-features = ["test-worker"]
+
+[lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+missing_debug_implementations = "warn"
+
+[lints.clippy]
+undocumented_unsafe_blocks = "deny"
+
+[profile.dev.package."*"]
+opt-level = 3
+
+[profile.test.package."*"]
+opt-level = 3

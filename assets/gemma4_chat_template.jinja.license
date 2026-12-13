@@ -1,0 +1,8 @@
+SPDX-FileCopyrightText: Google LLC
+SPDX-License-Identifier: Apache-2.0
+
+Verbatim tokenizer.chat_template of the pinned Gemma 4 QAT GGUF releases
+(google/gemma-4-E2B-it-qat-q4_0-gguf at 675cff42a74c774d6cb76f76d8eacb49b48c9b93
+and google/gemma-4-E4B-it-qat-q4_0-gguf at
+4b4a2c1d584be7264f87aac328a1bc739ce81b6c), whose Hugging Face model cards
+declare license: apache-2.0. Kept byte-exact; see THIRD-PARTY-NOTICES.

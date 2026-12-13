@@ -1,0 +1,3 @@
+# Force LF line endings on all platforms so the vendored Jinja template
+# (include_str!) and golden fixtures keep exact LF bytes on Windows.
+* text=auto eol=lf

@@ -1,0 +1,84 @@
+SPDX-License-Identifier: MIT OR Apache-2.0
+
+Third-party notices for llamacage
+=================================
+
+llamacage itself is licensed under MIT OR Apache-2.0 (see
+LICENSE-MIT and LICENSE-APACHE). It builds, links, or bundles the following
+third-party components, which keep their own licenses.
+
+1. llama.cpp and ggml (statically or dynamically linked)
+--------------------------------------------------------
+
+Source: vendored by the `llama-cpp-sys-2` crate, pinned to version 0.1.161
+(https://github.com/ggml-org/llama.cpp). License: MIT.
+
+    MIT License
+
+    Copyright (c) 2023-2026 The ggml authors
+
+    Permission is hereby granted, free of charge, to any person obtaining a
+    copy of this software and associated documentation files (the
+    "Software"), to deal in the Software without restriction, including
+    without limitation the rights to use, copy, modify, merge, publish,
+    distribute, sublicense, and/or sell copies of the Software, and to permit
+    persons to whom the Software is furnished to do so, subject to the
+    following conditions:
+
+    The above copyright notice and this permission notice shall be included
+    in all copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+    OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+    MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN
+    NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
+    DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+    OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE
+    USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+2. llguidance and toktrie (statically linked)
+---------------------------------------------
+
+Source: the `llguidance` and `toktrie` crates, pinned to version 1.9.1
+(https://github.com/guidance-ai/llguidance). License: MIT.
+
+    Copyright (c) Microsoft Corporation.
+
+The MIT License terms are those reproduced in section 1 (the permission
+notice and warranty disclaimer), with this copyright line.
+
+3. Gemma 4 chat template (bundled: assets/gemma4_chat_template.jinja)
+---------------------------------------------------------------------
+
+The file is the verbatim `tokenizer.chat_template` of the Google Gemma 4
+QAT GGUF releases pinned in `src/manifest.rs`:
+
+- google/gemma-4-E2B-it-qat-q4_0-gguf, revision
+  675cff42a74c774d6cb76f76d8eacb49b48c9b93
+- google/gemma-4-E4B-it-qat-q4_0-gguf, revision
+  4b4a2c1d584be7264f87aac328a1bc739ce81b6c
+
+Copyright Google LLC. Both pinned revisions declare `license: apache-2.0` in
+their Hugging Face model card metadata. The file is kept byte-exact; see
+`assets/gemma4_chat_template.jinja.license` and the Apache License, Version
+2.0 text in LICENSE-APACHE.
+
+4. Gemma 4 model weights (not bundled)
+--------------------------------------
+
+The GGUF weights are never part of this repository or its build output.
+`download::ensure_model` fetches them at run time from the pinned Hugging
+Face revisions above and verifies their SHA-256. Use of the weights is
+governed by the license and usage terms published with those releases
+(Apache-2.0 per the pinned model cards) and by any Google terms that apply
+to Gemma models; review the model card at the pinned revision before
+redistribution.
+
+5. Rust crate dependencies
+--------------------------
+
+Every Rust dependency is permissively licensed. `cargo deny check` enforces
+the allowlist in `deny.toml` (MIT, Apache-2.0, Apache-2.0 WITH
+LLVM-exception, BSD-2-Clause, BSD-3-Clause, ISC, Zlib, Unicode-3.0, CC0-1.0,
+CDLA-Permissive-2.0) and refuses copyleft licenses. `cargo deny list`
+prints the license of each crate in `Cargo.lock`.

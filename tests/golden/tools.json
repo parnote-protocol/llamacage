@@ -1,0 +1,26 @@
+[
+  {
+    "name": "send_message",
+    "description": "Send a chat message to a contact.",
+    "params": [
+      {"name": "text", "description": "Message body.", "kind": {"type": "string"}, "required": true},
+      {"name": "recipient", "description": "Contact name.", "kind": {"type": "string"}, "required": true},
+      {"name": "urgent", "description": "Mark as urgent.", "kind": {"type": "boolean"}, "required": false}
+    ]
+  },
+  {
+    "name": "get_metric",
+    "description": "Return the current value of one system metric.",
+    "params": [
+      {"name": "metric", "description": "Metric name.", "kind": {"type": "enum", "values": ["CPU", "GPU", "DISK", "RAM"]}, "required": true}
+    ]
+  },
+  {
+    "name": "set_limit",
+    "description": "Set the maximum CPU usage.",
+    "params": [
+      {"name": "percent", "description": "Percentage points.", "kind": {"type": "integer"}, "required": true},
+      {"name": "ratio", "description": "Optional ratio form.", "kind": {"type": "number"}, "required": false}
+    ]
+  }
+]
